@@ -1,0 +1,78 @@
+graph TD
+    %% External Users
+    User[Business Users<br/>Domain Experts]
+    Admin[System Administrators<br/>Rule Architects]
+    
+    %% Load Balancer / Reverse Proxy
+    LB[Nginx<br/>Reverse Proxy]
+    
+    %% Frontend Application
+    FE[React Frontend<br/>Dynamic UI Generation]
+    
+    %% API Gateway
+    API[Spring Boot API<br/>Universal REST Services]
+    
+    %% Universal Core Services
+    MetadataService[Metadata Service<br/>Domain & Schema Management]
+    EntityService[Entity Service<br/>Universal Entity CRUD]
+    AttributeService[Attribute Service<br/>Dynamic Attribute Management]
+    RuleService[Rule Service<br/>Rule Definition & Management]
+    RuleEngine[Rule Engine<br/>Universal Rule Evaluation]
+    AuditService[Audit Service<br/>Change Tracking]
+    
+    %% Data Layer
+    DB[(PostgreSQL 15<br/>JSONB + Relational)]
+    MV[Materialized Views<br/>Performance Layer]
+    
+    %% Configuration & Bootstrap
+    ConfigBootstrap[Configuration Bootstrap<br/>Domain Templates]
+    
+    %% External Integrations (Future)
+    EXT[External Systems<br/>Future Integration Points]
+    
+    %% Connections
+    User --> LB
+    Admin --> LB
+    LB --> FE
+    FE --> API
+    
+    API --> MetadataService
+    API --> EntityService
+    API --> AttributeService
+    API --> RuleService
+    API --> RuleEngine
+    API --> AuditService
+    
+    MetadataService --> DB
+    EntityService --> DB
+    AttributeService --> DB
+    RuleService --> DB
+    RuleEngine --> MV
+    AuditService --> DB
+    
+    DB --> MV
+    ConfigBootstrap --> MetadataService
+    
+    %% Future connections (dotted)
+    API -.-> EXT
+    
+    %% Data Flow Indicators
+    MetadataService -.->|Schema Validation| EntityService
+    EntityService -.->|Entity Events| RuleEngine
+    RuleEngine -.->|Rule Results| AttributeService
+    AttributeService -.->|Attribute Changes| AuditService
+    
+    %% Styling
+    classDef userClass fill:#e1f5fe
+    classDef frontendClass fill:#f3e5f5
+    classDef backendClass fill:#e8f5e8
+    classDef dataClass fill:#fff3e0
+    classDef configClass fill:#fce4ec
+    classDef futureClass fill:#fafafa,stroke-dasharray: 5 5
+    
+    class User,Admin userClass
+    class LB,FE frontendClass
+    class API,MetadataService,EntityService,AttributeService,RuleService,RuleEngine,AuditService backendClass
+    class DB,MV dataClass
+    class ConfigBootstrap configClass
+    class EXT futureClass

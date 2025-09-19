@@ -1,0 +1,184 @@
+erDiagram
+    %% Universal Domain Management
+    DOMAINS {
+        uuid domain_id PK
+        varchar domain_code
+        varchar display_name
+        text description
+        jsonb configuration
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    %% Generic Entity Type System
+    ENTITY_TYPES {
+        uuid entity_type_id PK
+        uuid domain_id FK
+        varchar type_code
+        varchar display_name
+        text description
+        jsonb schema_definition
+        jsonb ui_configuration
+        jsonb business_rules
+        boolean allows_children
+        jsonb parent_types
+        jsonb child_types
+        integer max_hierarchy_depth
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    %% Universal Entity Instances
+    ENTITIES {
+        uuid entity_id PK
+        uuid entity_type_id FK
+        jsonb entity_data
+        varchar entity_code
+        varchar display_name
+        uuid parent_entity_id FK
+        text[] hierarchy_path
+        integer hierarchy_level
+        jsonb external_references
+        jsonb tags
+        jsonb metadata
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    %% Universal Attribute System
+    ATTRIBUTES {
+        uuid attribute_id PK
+        uuid domain_id FK
+        varchar attribute_code
+        varchar display_name
+        text description
+        varchar data_type
+        jsonb validation_rules
+        jsonb default_value
+        varchar ui_component
+        jsonb ui_configuration
+        boolean is_hierarchical
+        boolean is_configurable
+        varchar status
+        timestamp created_at
+    }
+
+    ENTITY_ATTRIBUTES {
+        uuid entity_attribute_id PK
+        uuid entity_id FK
+        uuid attribute_id FK
+        jsonb attribute_value
+        timestamp effective_from
+        timestamp effective_to
+        uuid source_rule_id FK
+        boolean is_inherited
+        uuid inheritance_source_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    %% Universal Rule Framework
+    RULE_TYPES {
+        uuid rule_type_id PK
+        uuid domain_id FK
+        varchar type_code
+        varchar display_name
+        text description
+        varchar engine_type
+        varchar execution_mode
+        jsonb source_entity_types
+        jsonb target_entity_types
+        jsonb condition_schema
+        jsonb action_schema
+        varchar status
+        timestamp created_at
+    }
+
+    RULES {
+        uuid rule_id PK
+        uuid rule_type_id FK
+        varchar rule_code
+        varchar display_name
+        text description
+        jsonb target_criteria
+        jsonb conditions
+        jsonb actions
+        integer priority
+        boolean is_template
+        jsonb tags
+        timestamp effective_from
+        timestamp effective_to
+        varchar status
+        varchar created_by
+        timestamp created_at
+        varchar updated_by
+        timestamp updated_at
+    }
+
+    %% Execution & Monitoring
+    RULE_EVALUATIONS {
+        uuid evaluation_id PK
+        uuid rule_id FK
+        uuid entity_id FK
+        jsonb evaluation_context
+        boolean conditions_met
+        jsonb actions_executed
+        jsonb result_data
+        integer execution_time_ms
+        varchar status
+        text error_message
+        timestamp created_at
+    }
+
+    %% Computed Effective Configurations
+    EFFECTIVE_ENTITY_CONFIGURATIONS {
+        uuid entity_id PK
+        uuid entity_type_id
+        uuid rule_id PK
+        uuid rule_type_id
+        jsonb effective_configuration
+        integer specificity_rank
+        integer priority
+    }
+
+    %% Universal Audit
+    AUDIT_LOG {
+        uuid audit_id PK
+        varchar table_name
+        uuid record_id
+        varchar operation
+        jsonb old_values
+        jsonb new_values
+        jsonb changed_fields
+        text change_reason
+        jsonb business_context
+        varchar changed_by
+        varchar change_source
+        timestamp created_at
+    }
+
+    %% Primary Relationships
+    DOMAINS ||--o{ ENTITY_TYPES : "defines"
+    DOMAINS ||--o{ ATTRIBUTES : "contains"
+    DOMAINS ||--o{ RULE_TYPES : "provides"
+
+    ENTITY_TYPES ||--o{ ENTITIES : "instantiated_as"
+    
+    ENTITIES ||--o{ ENTITIES : "parent_child"
+    ENTITIES ||--o{ ENTITY_ATTRIBUTES : "has_attributes"
+    ENTITIES ||--o{ RULE_EVALUATIONS : "evaluated_for"
+    ENTITIES ||--o{ EFFECTIVE_ENTITY_CONFIGURATIONS : "configured_by"
+
+    ATTRIBUTES ||--o{ ENTITY_ATTRIBUTES : "defines_values_for"
+
+    RULE_TYPES ||--o{ RULES : "categorizes"
+    
+    RULES ||--o{ RULE_EVALUATIONS : "executed_as"
+    RULES ||--o{ ENTITY_ATTRIBUTES : "sets_values_via"
+    RULES ||--o{ EFFECTIVE_ENTITY_CONFIGURATIONS : "contributes_to"
+
+    %% Self-referential relationships
+    ENTITIES ||--o{ ENTITY_ATTRIBUTES : "inherits_from"
